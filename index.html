@@ -75,11 +75,13 @@ canvas{position:fixed;inset:0;display:block;z-index:0}
 #plist .pl.me{outline:1px solid #ffb300}
 #leave{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:11;display:none;font-size:16px;font-weight:800;padding:10px 22px;border:0;border-radius:12px;background:#e53935;color:#fff;cursor:pointer}
 #rm{display:none}
+#roomleave{position:fixed;left:12px;top:calc(10px + env(safe-area-inset-top,0px));z-index:12;display:none;font-size:15px;font-weight:800;padding:9px 14px;border:0;border-radius:12px;background:#e53935;color:#fff;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.35)}
 </style></head><body>
 <div id="hud"><div class="bar"><b><span id="l1">🐱 나 (내 체력)</span> <span id="n1" style="font-size:22px">100</span></b><i><u id="h1"></u></i></div><div class="bar r"><b style="display:block;text-align:right"><span id="l2">상대 😼</span> <span id="rt"></span> <span id="n2" style="font-size:22px">100</span></b><i><u id="h2"></u></i></div></div>
 <div id="rank"></div>
 <div id="plist"></div>
 <button id="leave">↩ 로비로</button>
+<button id="roomleave">🚪 방 나가기</button>
 <button id="gear" title="설정">⚙️</button>
 <div id="setp"><b>⚙️ 설정</b><button id="sndbtn">🔊 소리 끄기</button><button id="fs">⛶ 전체화면</button><button id="namebtn">✏️ 이름 바꾸기</button><button id="netbtn">🌐 온라인 끄기</button><button id="roombtn">🔒 비밀방 만들기</button></div>
 <button id="cheat"></button>
@@ -1294,6 +1296,7 @@ const ACT={f:'⚔️ 싸움',d:'🏐 피구',s:'⏸ 스탑피구'};
 const actTxt=a=>{if(!a||a==='l')return '로비';const k=a[0],n=a.slice(1);return (ACT[k]||'')+(k==='s'?'':' '+n+':'+n)};
 const myAct=()=>(st==='lobby'||st==='join'||!(SESS||netG))?'l':(SESS?SESS.k+SESS.n:(netG.k||'l')+(netG.n||''));
 function netUI(){ // 오른쪽 위: 지금 접속해서 플레이 중인 사람들 (이름 · 티어 · 어디서 하는지)
+  const rl=$('roomleave');if(rl){const d=(room!=='public'&&st==='lobby')?'block':'none';if(rl.style.display!==d)rl.style.display=d} // 왼쪽 위 방 나가기: 비밀방 로비에서만
   const el=$('plist');if(!el)return;
   const rows=[];
   if(netSt==='on'){
@@ -1313,6 +1316,7 @@ function saveRoom(){const old=room;room=cleanRoom(rmi.value);netNoAI=rmai.checke
   if(re)netStart();else netTxt='';
   note(room==='public'?'🌐 공개 로비예요':'🔒 비밀방 '+room+(netNoAI?' · AI 없음':''),2500);snd(700,.12,'triangle',.1)}
 $('roombtn').onclick=openRoom;$('rmok').onclick=saveRoom;$('rmx').onclick=closeRoom;
+$('roomleave').onclick=()=>{$('roomleave').blur();if(room==='public')return;room='public';netNoAI=false;try{localStorage.setItem('catRoom',room);localStorage.setItem('catNoAI','0')}catch(e){}netStart();netTxt='';note('🌐 공개 로비로 돌아왔어요',2500);snd(700,.12,'triangle',.1)};
 rmi.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing)saveRoom();else if(e.key==='Escape')closeRoom()});
 rmEl.addEventListener('pointerdown',e=>{if(e.target===rmEl)closeRoom()});
 
